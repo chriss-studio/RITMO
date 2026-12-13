@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://cnuhbdjrdrgzwyulxyxq.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'"
+    />
+    <title>RITMO · Mi agenda</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="apple-touch-icon" href="../icon-192.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="bootstrap.js"></script>
+    <script defer src="vendor/supabase.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./">RITMO <small>CHRiSS STUDIO</small></a
+      ><span class="badge">v0.2 · vista local</span>
+      <div id="account"></div>
+    </header>
+    <main>
+      <div id="status" role="status" aria-live="polite">
+        Comprobando sesión…
+      </div>
+      <section id="login" hidden class="welcome">
+        <p class="eyebrow">Tu tiempo. Tu espacio.</p>
+        <h1>Bienvenido a tu agenda</h1>
+        <p>Todos tus calendarios, en un solo lugar.</p>
+        <button id="signIn" class="primary">Continuar con Google</button>
+        <p class="muted">
+          Acceso para Darío y Diego. Solo identidad básica; no conecta Gmail ni
+          Google Calendar.
+        </p>
+      </section>
+      <section id="workspace" hidden>
+        <div class="heading">
+          <div>
+            <p class="eyebrow">Tu espacio / en equilibrio</p>
+            <h1>Mi agenda</h1>
+          </div>
+          <div class="tools">
+            <span id="zone" class="muted"></span
+            ><button id="notifications">Avisos</button
+            ><button id="refresh">Actualizar</button
+            ><button id="signOut">Cerrar sesión</button>
+          </div>
+        </div>
+        <div class="layout">
+          <aside>
+            <button id="allCalendars" class="calendar active">
+              Vista general · todos
+            </button>
+            <h2>Mis calendarios</h2>
+            <div id="calendars"></div>
+            <button id="newCalendar">＋ Calendario</button>
+            <hr />
+            <label
+              >Buscar actividades<input
+                id="search"
+                type="search"
+                placeholder="Título o notas" /></label
+            ><label class="check"
+              ><input id="hideCompleted" type="checkbox" /> Ocultar
+              completadas</label
+            ><button id="showArchive">Ver archivados</button>
+            <p class="muted">
+              Marca los calendarios que quieres ver juntos. Toca su nombre para
+              ver solo ese calendario.
+            </p>
+          </aside>
+          <section class="agenda-panel">
+            <div class="toolbar">
+              <div class="tools">
+                <button id="previous" aria-label="Período anterior">‹</button
+                ><button id="today">Hoy</button
+                ><button id="next" aria-label="Período siguiente">›</button>
+                <h2 id="periodTitle"></h2>
+                <label class="date-jump"
+                  >Ir a fecha<input id="datePicker" type="date"
+                /></label>
+              </div>
+              <div class="tools" role="group" aria-label="Vista de agenda">
+                <button id="viewDay">Día</button
+                ><button id="viewWeek">Semana</button
+                ><button id="viewMonth">Mes</button
+                ><button id="viewList">Lista</button
+                ><button id="newEvent" class="primary">＋ Actividad</button>
+              </div>
+            </div>
+            <p id="viewHint" class="muted"></p>
+            <div id="agenda"></div>
+            <section id="pendingSection">
+              <h2>Pendientes sin horario</h2>
+              <div id="pending"></div>
+            </section>
+          </section>
+        </div>
+      </section>
+    </main>
+    <dialog id="eventDialog">
+      <form id="eventForm">
+        <div class="heading">
+          <h2 id="eventFormTitle">Nueva actividad</h2>
+          <button type="button" id="closeEvent" aria-label="Cerrar actividad">
+            ✕
+          </button>
+        </div>
+        <input type="hidden" name="id" /><label
+          >Título<input name="title" maxlength="200" required /></label
+        ><label>Calendario<select name="calendar_id" required></select></label>
+        <div class="two">
+          <label>Inicio<input type="datetime-local" name="start" /></label
+          ><label>Término<input type="datetime-local" name="end" /></label>
+        </div>
+        <p id="eventDuration" class="muted"></p>
+        <fieldset id="activityTools">
+          <legend>Organización personal</legend>
+          <label
+            >Tipo<select name="kind">
+              <option value="activity">Actividad</option>
+              <option value="jornada">Jornada · franja reservada</option>
+            </select></label
+          >
+          <label
+            >Dentro de una jornada<select name="parent_id">
+              <option value="">Sin jornada</option>
+            </select></label
+          >
+          <p class="muted">
+            Los huecos y actividades internas son privados. Al compartir se
+            reserva la franja completa de la jornada.
+          </p>
+          <label class="check"
+            ><input type="checkbox" name="pomodoro_enabled" /> Usar Pomodoro en
+            esta actividad</label
+          >
+          <div class="two">
+            <label
+              >Concentración (min)<input
+                type="number"
+                name="focus"
+                min="1"
+                max="180"
+                value="25" /></label
+            ><label
+              >Descanso corto (min)<input
+                type="number"
+                name="short"
+                min="1"
+                max="180"
+                value="5" /></label
+            ><label
+              >Descanso largo (min)<input
+                type="number"
+                name="long"
+                min="1"
+                max="180"
+                value="15" /></label
+            ><label
+              >Bloques antes del descanso largo<input
+                type="number"
+                name="cycles"
+                min="2"
+                max="12"
+                value="4"
+            /></label>
+          </div>
+          <label
+            >Aviso de inicio<select name="reminder_minutes">
+              <option value="-1">Sin aviso</option>
+              <option value="0">Al comenzar</option>
+              <option value="5">5 minutos antes</option>
+              <option value="10">10 minutos antes</option>
+              <option value="15">15 minutos antes</option>
+              <option value="30">30 minutos antes</option>
+            </select></label
+          >
+          <p id="pushReadiness" class="muted"></p>
+        </fieldset>
+        <label
+          >Notas<textarea
+            name="notes"
+            maxlength="10000"
+            rows="4"
+          ></textarea></label
+        ><label class="check"
+          ><input name="completed" type="checkbox" /> Actividad
+          completada</label
+        >
+        <p class="muted">
+          Deja inicio y término vacíos para guardar un pendiente.
+        </p>
+        <div id="eventError" role="alert"></div>
+        <div class="tools actions">
+          <button type="button" id="archiveEvent">Archivar</button
+          ><button type="button" id="openPomodoro">Abrir Pomodoro</button
+          ><button type="button" id="duplicateEvent">Duplicar</button
+          ><button type="button" id="cancelEdit">Cancelar</button
+          ><button id="saveEvent" class="primary">Guardar actividad</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="calendarDialog">
+      <form id="calendarForm">
+        <div class="heading">
+          <h2 id="calendarFormTitle">Calendario</h2>
+          <button
+            type="button"
+            id="closeCalendar"
+            aria-label="Cerrar calendario"
+          >
+            ✕
+          </button>
+        </div>
+        <input name="id" type="hidden" /><label
+          >Nombre<input name="name" maxlength="100" required /></label
+        ><label>Color<input name="color" type="color" value="#8298cf" /></label>
+        <p id="calendarPermission" class="muted"></p>
+        <div id="calendarError" role="alert"></div>
+        <div class="tools actions">
+          <button id="archiveCalendar" type="button">Archivar calendario</button
+          ><button class="primary">Guardar calendario</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="archiveDialog">
+      <div class="heading">
+        <h2>Archivados</h2>
+        <button id="closeArchive" aria-label="Cerrar archivados">✕</button>
+      </div>
+      <p class="muted">
+        Restaurar un calendario conserva sus actividades. Los archivados no
+        aparecen en la agenda.
+      </p>
+      <div id="archiveContents"></div>
+    </dialog>
+    <dialog id="notificationDialog">
+      <div class="heading">
+        <h2>Avisos en este dispositivo</h2>
+        <button id="closeNotifications">Cerrar</button>
+      </div>
+      <p id="notificationStatus" role="status"></p>
+      <p>
+        Con RITMO instalado, los avisos se reciben desde un servicio de servidor
+        incluso sin una pestaña abierta. El sistema puede demorar o silenciar la
+        entrega.
+      </p>
+      <div class="tools">
+        <button id="enableNotifications">Activar avisos</button
+        ><button id="testNotifications">Probar en 30 segundos</button
+        ><button id="disableNotifications">Desactivar este dispositivo</button>
+      </div>
+    </dialog>
+    <section id="focusPanel" hidden aria-label="Temporizador Pomodoro">
+      <strong id="focusActivity"></strong><span id="focusPhase"></span
+      ><b id="focusClock" role="timer">25:00</b>
+      <div class="tools">
+        <button id="focusStart">Iniciar</button
+        ><button id="focusPause">Pausar</button
+        ><button id="focusResume">Reanudar</button
+        ><button id="focusNext">Siguiente etapa</button
+        ><button id="focusStop">Terminar</button>
+      </div>
+      <small
+        >La siguiente etapa empieza cuando tú la confirmas. No se alarga tu
+        actividad ni se marca como completada automáticamente.</small
+      >
+    </section>
+    <footer>RITMO v0.2 · Datos en Supabase · Vista local sin publicar</footer>
+  </body>
+</html>
