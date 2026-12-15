@@ -612,3 +612,132 @@ legend {
 .time-event {
   z-index: 2;
 }
+
+
+/* RITMO · Azul profundo sereno / identidad aprobada */
+:root {
+  color-scheme: light;
+  --ritmo-blue: #1F3A4D;
+  --ritmo-ivory: #F6F3EC;
+  --ritmo-sand: #D8D1C5;
+  --ritmo-sage: #A8B5A7;
+  --ritmo-rose: #D6B7B1;
+  --ritmo-ink: #233745;
+  --ritmo-muted: #52616A;
+  --ritmo-line: #D8D1C5;
+  --ritmo-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --ritmo-ui: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--ritmo-ivory);
+  color: var(--ritmo-ink);
+  font: 14px var(--ritmo-ui);
+}
+header {
+  background: var(--ritmo-blue);
+  color: var(--ritmo-ivory);
+  border-color: #496170;
+  padding: 22px 28px;
+  gap: 16px;
+}
+.brand { font: 500 29px var(--ritmo-display); letter-spacing: .30em; }
+.brand small { font: 9px var(--ritmo-ui); letter-spacing: .22em; margin-top: 5px; }
+#account, header .badge { color: var(--ritmo-ivory); overflow-wrap: anywhere; }
+header .badge { border-color: #8094A0; }
+h1, h2, #periodTitle { font-family: var(--ritmo-display); font-weight: 500; letter-spacing: 0; }
+h1 { font-size: 34px; }
+h2 { font-size: 21px; }
+.toolbar h2 { font-size: 19px; }
+.eyebrow { color: #52616A; letter-spacing: .18em; }
+.welcome, aside, .agenda-panel, dialog, .secondary-panel {
+  background: #FFFDFA; border: 1px solid var(--ritmo-line); border-radius: 16px;
+}
+button, input, textarea, select {
+  background: var(--ritmo-ivory); border-color: #C4BEB2; color: var(--ritmo-ink);
+}
+input, textarea, select { background: #FFFDFA; }
+button:hover, button.active, .calendar.active { background: #E4E9E8; border-color: #75909D; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #315F75; outline-offset: 2px;
+}
+button.primary, button.primary:hover { background: var(--ritmo-blue); color: #FFFDF8; border-color: var(--ritmo-blue); }
+.muted, footer, label, .empty, .time-axis span, .span-axis { color: var(--ritmo-muted); }
+#status { color: #31576B; }
+#status.error, [role="alert"] { color: #A13F3A; }
+.calendar-row input, input[type="checkbox"] { accent-color: var(--ritmo-blue); }
+.calendar { border-left-color: var(--event-color, var(--ritmo-blue)); }
+.time-scroll, .month-grid, .day-column, .month-cell, .hour-slot,
+.event-list, #pendingSection, hr, footer, .archive-row, fieldset,
+.day-head, .axis-head, .span-day, .span-axis { border-color: var(--ritmo-line); }
+.day-head, .axis-head, .month-heading, .span-day, .span-axis {
+  background: #E8E8E0; color: var(--ritmo-ink);
+}
+.today { color: var(--ritmo-blue); background: #E2E9EB; }
+.today .day-number { background: var(--ritmo-blue); color: var(--ritmo-ivory); border-radius: 50%; }
+.hour-slot { background: repeating-linear-gradient(to bottom, transparent 0, transparent 29px, #1F3A4D0B 29px, #1F3A4D0B 30px); }
+.hour-slot:hover { background: #DDE7E9; }
+.event-chip, .time-event {
+  color: var(--ritmo-ink);
+  background: color-mix(in srgb, var(--event-color, #1F3A4D) 19%, #FFFDFA);
+  border: 1px solid #D8D1C5;
+  border-left: 4px solid var(--event-color, #1F3A4D);
+  border-radius: 6px;
+}
+.event-chip:hover, .time-event:hover {
+  color: var(--ritmo-ink);
+  background: color-mix(in srgb, var(--event-color, #1F3A4D) 27%, #FFFDFA);
+  border-left-color: var(--event-color, #1F3A4D);
+}
+.event-chip.completed { opacity: .72; }
+.jornada-band { background: color-mix(in srgb, var(--event-color), transparent 88%); border-color: var(--event-color); }
+.jornada-label, .jornada-add { background: var(--ritmo-ivory); }
+dialog::backdrop { background: #12232DB0; }
+legend { color: var(--ritmo-blue); }
+#focusPanel { background: var(--ritmo-blue); color: var(--ritmo-ivory); border-color: #56717D; }
+#focusPanel small { color: #F6F3EC; }
+#focusPanel button { color: var(--ritmo-blue); }
+.palette-picker { min-width: 0; }
+.palette-swatches { display: flex; gap: 9px; flex-wrap: wrap; margin: 8px 0; }
+.palette-swatch {
+  height: 36px; width: 36px; border-radius: 50%;
+  padding: 0; background: var(--swatch); border: 1px solid #9D9D96;
+}
+.palette-swatch:hover, .palette-swatch.active { background: var(--swatch); border-color: var(--ritmo-blue); }
+.palette-swatch[aria-pressed="true"] { outline: 2px solid var(--ritmo-blue); outline-offset: 3px; }
+.palette-custom { display: flex; align-items: center; gap: 10px; }
+.palette-custom input[type="color"] { flex: 0 0 64px; width: 64px; padding: 4px; min-height: 44px; }
+.palette-name { font-size: 12px; color: var(--ritmo-muted); overflow-wrap: anywhere; }
+#eventColorPanel { margin: 8px 0 12px; }
+#ritmoNav {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px; position: sticky; bottom: 0; z-index: 12;
+  border: 1px solid var(--ritmo-line); background: #FFFDFA;
+  padding: 7px 8px; border-radius: 14px; margin-top: 16px;
+}
+#ritmoNav button {
+  min-width: 0; padding: 8px 3px; border: 1px solid transparent;
+  background: transparent; display: grid; gap: 4px;
+  justify-items: center; text-align: center; font-size: 12px;
+}
+#ritmoNav button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+#ritmoNav button[aria-current="page"] { background: #E5EBEB; color: var(--ritmo-blue); border-color: #B6C5CB; font-weight: 600; }
+.secondary-panel { padding: 18px; min-width: 0; }
+.secondary-panel h2 { margin: 0 0 10px; }
+.secondary-panel h3 { font-size: 15px; font-weight: 600; margin: 16px 0 4px; }
+.secondary-panel p { line-height: 1.5; }
+.secondary-panel .event-list { min-width: 0; }
+.secondary-panel .event-chip { width: 100%; }
+.balance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 9px; margin: 12px 0; }
+.balance-tile { border: 1px solid var(--ritmo-line); border-radius: 12px; background: var(--ritmo-ivory); padding: 14px; }
+.balance-tile strong { display: block; font-size: 22px; font-variant-numeric: tabular-nums; margin-top: 5px; }
+#focusPanel { bottom: 74px; }
+@media (max-width: 850px) {
+  header { padding: 18px 15px; }
+  .brand { font-size: 25px; }
+  #ritmoNav { position: fixed; bottom: 0; left: 0; right: 0; margin: 0; border-radius: 0; padding: 5px 2px calc(5px + env(safe-area-inset-bottom, 0px)); border-width: 1px 0 0; }
+  #ritmoNav button { font-size: 10px; min-height: 49px; padding: 5px 0; gap: 3px; }
+  #ritmoNav button svg { width: 21px; height: 21px; }
+  main { padding-bottom: 85px; }
+  #focusPanel { bottom: calc(65px + env(safe-area-inset-bottom, 0px)); }
+  .toolbar h2 { font-size: 17px; }
+  .secondary-panel { padding: 12px; }
+}
+@media (max-width: 370px) { #ritmoNav button { font-size: 9px; } }
