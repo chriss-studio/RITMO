@@ -68,6 +68,56 @@ const tools = initActivityTools({
   openDialog,
   message: (...a) => message(...a),
 });
+
+const PALETTE = [["Azul profundo sereno","#1f3a4d"],["Marfil cálido","#f6f3ec"],["Arena suave","#d8d1c5"],["Verde salvia","#a8b5a7"],["Rosa tierra","#d6b7b1"]];
+function validColor(c){return /^#[0-9a-f]{6}$/i.test(c||"")?c.toLowerCase():null;}
+function syncPalette(input,rootId,nameId,disabled=false,onSelect=null){
+ const root=$(rootId);
+ const draw=()=>{root.replaceChildren();const row=node("div",null,"palette-swatches");
+ for(const [name,hex] of PALETTE){const b=button("",()=>{if(input.disabled)return;input.value=hex;onSelect?.();draw();},"palette-swatch");b.style.setProperty("--swatch",hex);b.setAttribute("aria-label",name+" "+hex);b.title=name;b.disabled=disabled;b.setAttribute("aria-pressed",String(input.value.toLowerCase()===hex));row.append(b);}
+ root.append(row);$(nameId).textContent=(PALETTE.find(p=>p[1]===input.value.toLowerCase())?.[0]||"Personalizado")+" · "+input.value.toUpperCase();};
+ input.oninput=()=>{onSelect?.();draw();};draw();
+}
+let colorCalendarListener=null;
+function fillEventColor(e,write){
+ const f=$("eventForm"),input=f.elements.event_color,inherit=f.elements.inherit_color;
+ const calendarColor=()=>validColor(cal(f.elements.calendar_id.value)?.color)||"#1f3a4d";
+ inherit.checked=!validColor(e?.settings?.color);input.value=validColor(e?.settings?.color)||calendarColor();
+ inherit.disabled=!write;input.disabled=!write;
+ const draw=()=>syncPalette(input,"eventPalette","eventColorName",!write,()=>{inherit.checked=false;});
+ inherit.onchange=()=>{if(inherit.checked)input.value=calendarColor();draw();};
+ if(colorCalendarListener)f.elements.calendar_id.removeEventListener("change",colorCalendarListener);
+ colorCalendarListener=()=>{if(inherit.checked){input.value=calendarColor();draw();}};
+ f.elements.calendar_id.addEventListener("change",colorCalendarListener);draw();
+}
+function readEventColor(settings){const f=$("eventForm");if(f.elements.inherit_color.checked)delete settings.color;else settings.color=validColor(f.elements.event_color.value)||"#1f3a4d";return settings;}
+const NAV=[["agenda","Agenda","M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4"],["projects","Proyectos","M3 7h18v13H3z M8 7V4h8v3 M3 12h18"],["pending","Pendientes","M5 4h14v16H5z M8 9h8 M8 13h8 M8 17h5"],["together","Juntos","M12 20S3 15 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 11-9 11z"],["balance","Balance","M4 20V12 M10 20V7 M16 20V4 M22 20H2"],["settings","Ajustes","M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"]];
+let navSection="agenda";
+function chooseSection(id){navSection=id;renderSecondary();}
+function renderSecondary(){
+ if(!data||!user)return;
+ const nav=$("ritmoNav");nav.replaceChildren();
+ for(const [id,label,path] of NAV){const b=button("",()=>chooseSection(id));const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",path);svg.append(p);b.append(svg,node("span",label));if(navSection===id)b.setAttribute("aria-current","page");nav.append(b);}
+ $("agendaLayout").hidden=navSection!=="agenda";const root=$("secondaryPanel");root.hidden=navSection==="agenda";root.replaceChildren();
+ if(navSection==="agenda")return;
+ const ownEvents=(data.events||[]).filter(e=>!e.deleted_at&&!e.sharedBusy&&cal(e.calendar_id)?.owner_id===user.id&&!cal(e.calendar_id)?.archived);
+ const heading=(title,desc)=>root.append(node("h2",title),node("p",desc,"muted"));
+ if(navSection==="projects"){
+ heading("Proyectos y calendarios","Agrupa actividades por calendario. Las subtareas independientes todavía están pendientes.");root.append(button("＋ Calendario",()=>openCalendar(),"primary"));
+ for(const c of activeCalendars().filter(c=>c.owner_id===user.id)){root.append(node("h3",c.name));const items=ownEvents.filter(e=>e.calendar_id===c.id&&!e.completed);root.append(node("p",items.length+" actividades abiertas","muted"));for(const e of items.slice(0,8))root.append(listCard(e));root.append(button("Ver calendario",()=>{selected=c.id;visible=new Set([c.id]);chooseSection("agenda");render();}));}
+ }else if(navSection==="pending"){
+ heading("Pendientes","Actividades sin fecha o con término pasado, aún no completadas.");const items=ownEvents.filter(e=>!e.completed&&(!e.start_at||new Date(e.end_at)<new Date()));if(!items.length)root.append(node("p","No tienes pendientes.","empty"));for(const e of items)root.append(listCard(e));root.append(button("＋ Actividad",()=>openEvent(),"primary"));
+ }else if(navSection==="together"){
+ heading("Juntos","Franjas ocupadas compartidas. No se muestran títulos ni notas privadas de otra cuenta.");const d=node("input");d.type="date";d.value=date;d.onchange=()=>{if(/^\d{4}-\d{2}-\d{2}$/.test(d.value)){date=d.value;run(()=>refresh());}};root.append(d);
+ const start=atDay(date),end=atDay(addDays(date,1));const overlaps=e=>e.start_at&&e.end_at&&new Date(e.start_at)<end&&new Date(e.end_at)>start;const mine=ownEvents.filter(overlaps),theirs=(data.events||[]).filter(e=>e.sharedBusy&&overlaps(e));
+ root.append(node("h3","Mi agenda"));for(const e of mine)root.append(listCard(e));if(!mine.length)root.append(node("p","Sin actividades propias en esta fecha.","muted"));root.append(node("h3","Franjas compartidas"));for(const e of theirs)root.append(node("p",time(e.start_at)+" – "+time(e.end_at)+" · Ocupado","event-list"));if(!theirs.length)root.append(node("p","No hay franjas compartidas visibles. Esto no confirma disponibilidad.","muted"));root.append(button("Actualizar",()=>run(()=>refresh())));
+ }else if(navSection==="balance"){
+ heading("Balance semanal","Tiempo agendado y completado; no equivale a trabajo efectivo.");const start=atDay(periodDays(date,"week")[0]),end=atDay(addDays(dayKey(start),7));const timed=ownEvents.filter(e=>e.start_at&&e.end_at&&e.settings?.kind!=="jornada"&&new Date(e.start_at)<end&&new Date(e.end_at)>start);const mins=e=>Math.max(0,Math.min(+new Date(e.end_at),+end)-Math.max(+new Date(e.start_at),+start))/60000;const grid=node("div",null,"balance-grid");for(const [label,value] of [["Horas agendadas",timed.reduce((a,e)=>a+mins(e),0)/60],["Horas completadas",timed.filter(e=>e.completed).reduce((a,e)=>a+mins(e),0)/60],["Actividades completadas",timed.filter(e=>e.completed).length]]){const tile=node("div",null,"balance-tile");tile.append(node("span",label),node("strong",Number(value.toFixed(1)).toLocaleString("es-CL")));grid.append(tile);}root.append(grid,node("p","No se descuentan solapamientos ni pausas. Metas y evaluación semanal pendientes.","muted"));
+ }else if(navSection==="settings"){
+ heading("Ajustes","Calendarios, sesión y avisos.");const row=node("div",null,"tools");for(const c of activeCalendars())row.append(button(c.name+" · Ajustes",()=>openCalendar(c)));row.append(button("＋ Calendario",()=>openCalendar(),"primary"),button("Avisos",()=>$("notifications").click()),button("Archivados",()=>$("showArchive").click()),button("Cerrar sesión",()=>$("signOut").click()));root.append(row);
+ }
+}
+
 const activeCalendars = () => data?.calendars.filter((c) => !c.archived) || [];
 const cal = (id) => data?.calendars.find((c) => c.id === id);
 const access = (id) => {
@@ -98,6 +148,10 @@ function clearWorkspace() {
   visible.clear();
   known.clear();
   $("workspace").hidden = true;
+  $("secondaryPanel").replaceChildren();
+  navSection = "agenda";
+  $("agendaLayout").hidden = false;
+  $("secondaryPanel").hidden = true;
   $("login").hidden = false;
   $("agenda").replaceChildren();
   $("pending").replaceChildren();
@@ -245,7 +299,7 @@ const dateLabel = (key) =>
 const paint = (el, c) => {
   el.style.setProperty(
     "--event-color",
-    /^#[0-9a-f]{6}$/i.test(c?.color || "") ? c.color : "#8298cf",
+    /^#[0-9a-f]{6}$/i.test(c?.color || "") ? c.color : "#1f3a4d",
   );
 };
 function render() {
@@ -255,6 +309,7 @@ function render() {
   if (dialogOpen("archiveDialog")) renderArchive();
   enforceControls();
   tools.render();
+  renderSecondary();
 }
 function renderCalendars() {
   $("calendars").replaceChildren();
@@ -297,7 +352,7 @@ function eventButton(e, compact = false) {
     () => openEvent(e),
     "event-chip" + (e.completed ? " completed" : ""),
   );
-  paint(b, cal(e.calendar_id));
+  paint(b, {color: validColor(e.settings?.color) || cal(e.calendar_id)?.color});
   b.title = `${e.title} · ${cal(e.calendar_id)?.name || ""}`;
   if (!compact && e.start_at && canEdit(e)) {
     b.draggable = true;
@@ -504,7 +559,7 @@ function renderTimeGrid(root, days, items, oldScroll) {
     };
     for (const band of segments(bands, key)) {
       const bg = node("div", null, "jornada-band");
-      paint(bg, cal(band.event.calendar_id));
+      paint(bg, {color: validColor(band.event.settings?.color) || cal(band.event.calendar_id)?.color});
       bg.style.top = (band.start / 1440) * 100 + "%";
       bg.style.height = band.end - band.start + "px";
       const label = button(
@@ -645,6 +700,7 @@ function openEvent(e = null, { day = date, minute = 9 * 60 } = {}) {
   $("archiveEvent").hidden = !e || !write;
   $("duplicateEvent").hidden = !e || !write;
   tools.fill(e);
+  fillEventColor(e, write);
   $("activityTools").disabled = !write;
   openDialog("eventDialog");
   f.elements.title.focus();
@@ -675,7 +731,7 @@ $("eventForm").onsubmit = (ev) => {
       ...eventPayload(Object.fromEntries(new FormData(f))),
       calendar_id: target,
       completed: f.elements.completed.checked,
-      settings: tools.read(editing?.settings),
+      settings: readEventColor(tools.read(editing?.settings)),
     };
     if (editing) {
       if (!canEdit(editing)) throw Error("Forbidden");
@@ -710,7 +766,7 @@ function openCalendar(c = null) {
   f.elements.name.value = c?.name || "";
   f.elements.color.value = /^#[0-9a-f]{6}$/i.test(c?.color || "")
     ? c.color
-    : "#8298cf";
+    : "#1f3a4d";
   const own = !c || access(c.id) === "owner";
   $("calendarFormTitle").textContent = c
     ? "Ajustes del calendario"
@@ -721,6 +777,7 @@ function openCalendar(c = null) {
   $("calendarError").textContent = "";
   f.elements.name.disabled = !own;
   f.elements.color.disabled = !own;
+  syncPalette(f.elements.color, "calendarPalette", "calendarColorName", !own);
   f.querySelector("button.primary").hidden = !own;
   $("archiveCalendar").hidden = !c || !own;
   openDialog("calendarDialog");
