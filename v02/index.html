@@ -2,13 +2,14 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://cnuhbdjrdrgzwyulxyxq.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'"
     />
-    <title>RITMO · Mi agenda</title>
+    <meta name="theme-color" content="#1F3A4D" />
+    <title>RITMO · Tu tiempo, en equilibrio</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="apple-touch-icon" href="../icon-192.png" />
@@ -20,7 +21,7 @@
   <body>
     <header>
       <a class="brand" href="./">RITMO <small>CHRiSS STUDIO</small></a
-      ><span class="badge">v0.2 · vista local</span>
+      ><span class="badge">v0.2 · identidad serena</span>
       <div id="account"></div>
     </header>
     <main>
@@ -28,7 +29,7 @@
         Comprobando sesión…
       </div>
       <section id="login" hidden class="welcome">
-        <p class="eyebrow">Tu tiempo. Tu espacio.</p>
+        <p class="eyebrow">Tu tiempo, en equilibrio</p>
         <h1>Bienvenido a tu agenda</h1>
         <p>Todos tus calendarios, en un solo lugar.</p>
         <button id="signIn" class="primary">Continuar con Google</button>
@@ -50,7 +51,7 @@
             ><button id="signOut">Cerrar sesión</button>
           </div>
         </div>
-        <div class="layout">
+        <div class="layout" id="agendaLayout">
           <aside>
             <button id="allCalendars" class="calendar active">
               Vista general · todos
@@ -100,6 +101,8 @@
             </section>
           </section>
         </div>
+        <section id="secondaryPanel" class="secondary-panel" hidden></section>
+        <nav id="ritmoNav" aria-label="Navegación principal"></nav>
       </section>
     </main>
     <dialog id="eventDialog">
@@ -118,6 +121,7 @@
           ><label>Término<input type="datetime-local" name="end" /></label>
         </div>
         <p id="eventDuration" class="muted"></p>
+        <fieldset id="eventColorPanel" class="palette-picker"><legend>Color de la actividad</legend><label class="check"><input type="checkbox" name="inherit_color" checked /> Usar color del calendario</label><div id="eventPalette"></div><label class="palette-custom">Color personalizado<input type="color" name="event_color" value="#1f3a4d" /><span id="eventColorName" class="palette-name"></span></label></fieldset>
         <fieldset id="activityTools">
           <legend>Organización personal</legend>
           <label
@@ -219,7 +223,8 @@
         </div>
         <input name="id" type="hidden" /><label
           >Nombre<input name="name" maxlength="100" required /></label
-        ><label>Color<input name="color" type="color" value="#8298cf" /></label>
+        ><label>Color<input name="color" type="color" value="#1f3a4d" /></label>
+        <div id="calendarPalette" class="palette-picker"></div><p id="calendarColorName" class="palette-name"></p>
         <p id="calendarPermission" class="muted"></p>
         <div id="calendarError" role="alert"></div>
         <div class="tools actions">
@@ -271,6 +276,6 @@
         actividad ni se marca como completada automáticamente.</small
       >
     </section>
-    <footer>RITMO v0.2 · Datos en Supabase · Vista local sin publicar</footer>
+    <footer>RITMO v0.2 · Identidad serena · Datos en Supabase</footer>
   </body>
 </html>
